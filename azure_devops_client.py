@@ -267,6 +267,197 @@ class AzureDevOpsClient:
         except requests.exceptions.RequestException as e:
             print(f"Error linking test case to PBI: {e}")
     
+    def get_open_pbis(self) -> List[Dict]:
+        """Get all open PBIs in the project"""
+        url = f"{self.org_url}/{self.project}/_apis/wit/wiql?api-version=7.0"
+        
+        # WIQL query to get all work items (let's see what types exist)
+        query = {
+            "query": f"""
+                SELECT [System.Id], [System.Title], [System.Description], [Microsoft.VSTS.Common.AcceptanceCriteria], [System.State], [System.AssignedTo], [System.CreatedDate], [System.WorkItemType]
+                FROM WorkItems
+                WHERE [System.TeamProject] = '{self.project}'
+                ORDER BY [System.Id]
+            """
+        }
+        
+        try:
+            print(f"Debug: Making request to {url}")
+            print(f"Debug: Query: {query['query']}")
+            response = requests.post(url, headers=self.headers, json=query)
+            print(f"Debug: Response status: {response.status_code}")
+            
+            if response.status_code != 200:
+                print(f"Debug: Response text: {response.text}")
+            
+            response.raise_for_status()
+            
+            response_data = response.json()
+            print(f"Debug: Found {len(response_data.get('workItems', []))} work items in query")
+            
+            work_items = response_data['workItems']
+            pbis = []
+            
+            for work_item in work_items:
+                pbi_details = self.get_work_item_details(work_item['id'])
+                if pbi_details:
+                    pbis.append(pbi_details)
+            
+            print(f"Debug: Successfully retrieved {len(pbis)} PBI details")
+            return pbis
+        except requests.exceptions.RequestException as e:
+            print(f"Error getting open PBIs: {e}")
+            if hasattr(e, 'response') and e.response is not None:
+                print(f"Error response: {e.response.text}")
+            return []
+
+    def update_pbi(self, pbi_id: int, title: str = None, description: str = None, acceptance_criteria: str = None) -> Optional[Dict]:
+        """Update an existing PBI in Azure DevOps"""
+        url = f"{self.org_url}/{self.project}/_apis/wit/workItems/{pbi_id}?api-version=7.0"
+        
+        # Prepare the update data
+        update_body = []
+        
+        if title:
+            update_body.append({
+                "op": "replace",
+                "path": "/fields/System.Title",
+                "value": title
+            })
+        
+        if description:
+            update_body.append({
+                "op": "replace",
+                "path": "/fields/System.Description",
+                "value": description
+            })
+        
+        if acceptance_criteria:
+            update_body.append({
+                "op": "replace",
+                "path": "/fields/Microsoft.VSTS.Common.AcceptanceCriteria",
+                "value": acceptance_criteria
+            })
+        
+        if not update_body:
+            print("No fields to update")
+            return None
+        
+        # Use correct content type for work item updates
+        headers = self.headers.copy()
+        headers['Content-Type'] = 'application/json-patch+json'
+        
+        try:
+            print(f"Updating PBI #{pbi_id}")
+            
+            response = requests.patch(url, headers=headers, json=update_body)
+            
+            if response.status_code == 400:
+                error_details = response.json()
+                print(f"Bad Request Error Details: {json.dumps(error_details, indent=2)}")
+                return None
+            
+            response.raise_for_status()
+            
+            updated_pbi = response.json()
+            print(f"✅ Successfully updated PBI #{pbi_id}")
+            
+            return updated_pbi
+        except requests.exceptions.RequestException as e:
+            print(f"Error updating PBI: {e}")
+            if hasattr(e, 'response') and e.response is not None:
+                try:
+                    error_details = e.response.json()
+                    print(f"Error Details: {json.dumps(error_details, indent=2)}")
+                except:
+                    print(f"Response Text: {e.response.text}")
+            return None
+
+    def create_pbi(self, title: str, description: str = "", acceptance_criteria: str = "") -> Optional[Dict]:
+        """Create a new PBI in Azure DevOps"""
+        # First, let's find out what work item type to use by checking existing PBIs
+        existing_pbis = self.get_open_pbis()
+        work_item_type = "User Story"  # Default
+        
+        if existing_pbis:
+            # Get the work item type from the first existing PBI
+            first_pbi_id = existing_pbis[0]['id']
+            pbi_details = self.get_work_item_details(first_pbi_id)
+            if pbi_details:
+                # We need to get the work item type from the raw work item data
+                url = f"{self.org_url}/{self.project}/_apis/wit/workItems/{first_pbi_id}?api-version=7.0"
+                try:
+                    response = requests.get(url, headers=self.headers)
+                    response.raise_for_status()
+                    work_item_data = response.json()
+                    work_item_type = work_item_data['fields'].get('System.WorkItemType', 'User Story')
+                except:
+                    work_item_type = "User Story"
+        
+        # Create the new PBI
+        url = f"{self.org_url}/{self.project}/_apis/wit/workItems/${work_item_type}?api-version=7.0"
+        
+        # Prepare the work item data
+        work_item_body = [
+            {
+                "op": "add",
+                "path": "/fields/System.Title",
+                "value": title
+            }
+        ]
+        
+        if description:
+            work_item_body.append({
+                "op": "add",
+                "path": "/fields/System.Description",
+                "value": description
+            })
+        
+        if acceptance_criteria:
+            work_item_body.append({
+                "op": "add",
+                "path": "/fields/Microsoft.VSTS.Common.AcceptanceCriteria",
+                "value": acceptance_criteria
+            })
+        
+        # Set state to New
+        work_item_body.append({
+            "op": "add",
+            "path": "/fields/System.State",
+            "value": "New"
+        })
+        
+        # Use correct content type for work item creation
+        headers = self.headers.copy()
+        headers['Content-Type'] = 'application/json-patch+json'
+        
+        try:
+            print(f"Creating PBI with title: {title}")
+            print(f"Using work item type: {work_item_type}")
+            
+            response = requests.post(url, headers=headers, json=work_item_body)
+            
+            if response.status_code == 400:
+                error_details = response.json()
+                print(f"Bad Request Error Details: {json.dumps(error_details, indent=2)}")
+                return None
+            
+            response.raise_for_status()
+            
+            created_pbi = response.json()
+            print(f"✅ Successfully created PBI #{created_pbi['id']}: {title}")
+            
+            return created_pbi
+        except requests.exceptions.RequestException as e:
+            print(f"Error creating PBI: {e}")
+            if hasattr(e, 'response') and e.response is not None:
+                try:
+                    error_details = e.response.json()
+                    print(f"Error Details: {json.dumps(error_details, indent=2)}")
+                except:
+                    print(f"Response Text: {e.response.text}")
+            return None
+
     def get_test_cases_for_pbi(self, pbi_id: int) -> List[Dict]:
         """Get all test cases linked to a specific PBI"""
         url = f"{self.org_url}/{self.project}/_apis/wit/workItems/{pbi_id}?$expand=relations&api-version=7.0"
@@ -290,4 +481,332 @@ class AzureDevOpsClient:
             return test_cases
         except requests.exceptions.RequestException as e:
             print(f"Error getting test cases for PBI {pbi_id}: {e}")
-            return [] 
+            return []
+
+    def update_pbi_state(self, pbi_id: int, new_state: str) -> Optional[Dict]:
+        """Update the state of a PBI in Azure DevOps"""
+        url = f"{self.org_url}/{self.project}/_apis/wit/workItems/{pbi_id}?api-version=7.0"
+        
+        # Prepare the update data
+        update_body = [
+            {
+                "op": "replace",
+                "path": "/fields/System.State",
+                "value": new_state
+            }
+        ]
+        
+        # Use correct content type for work item updates
+        headers = self.headers.copy()
+        headers['Content-Type'] = 'application/json-patch+json'
+        
+        try:
+            print(f"Updating PBI #{pbi_id} state to '{new_state}'")
+            
+            response = requests.patch(url, headers=headers, json=update_body)
+            
+            if response.status_code == 400:
+                error_details = response.json()
+                print(f"Bad Request Error Details: {json.dumps(error_details, indent=2)}")
+                return None
+            
+            response.raise_for_status()
+            
+            updated_pbi = response.json()
+            print(f"✅ Successfully updated PBI #{pbi_id} state to '{new_state}'")
+            
+            return updated_pbi
+        except requests.exceptions.RequestException as e:
+            print(f"Error updating PBI state: {e}")
+            if hasattr(e, 'response') and e.response is not None:
+                try:
+                    error_details = e.response.json()
+                    print(f"Error Details: {json.dumps(error_details, indent=2)}")
+                except:
+                    print(f"Response Text: {e.response.text}")
+            return None
+
+    def create_epic(self, title: str, description: str = "") -> Optional[Dict]:
+        """Create a new Epic in Azure DevOps"""
+        url = f"{self.org_url}/{self.project}/_apis/wit/workItems/$Epic?api-version=7.0"
+        
+        # Prepare the work item data
+        work_item_body = [
+            {
+                "op": "add",
+                "path": "/fields/System.Title",
+                "value": title
+            }
+        ]
+        
+        if description:
+            work_item_body.append({
+                "op": "add",
+                "path": "/fields/System.Description",
+                "value": description
+            })
+        
+        # Set state to New
+        work_item_body.append({
+            "op": "add",
+            "path": "/fields/System.State",
+            "value": "New"
+        })
+        
+        # Use correct content type for work item creation
+        headers = self.headers.copy()
+        headers['Content-Type'] = 'application/json-patch+json'
+        
+        try:
+            print(f"Creating Epic with title: {title}")
+            
+            response = requests.post(url, headers=headers, json=work_item_body)
+            
+            if response.status_code == 400:
+                error_details = response.json()
+                print(f"Bad Request Error Details: {json.dumps(error_details, indent=2)}")
+                return None
+            
+            response.raise_for_status()
+            
+            created_epic = response.json()
+            print(f"✅ Successfully created Epic #{created_epic['id']}: {title}")
+            
+            return created_epic
+        except requests.exceptions.RequestException as e:
+            print(f"Error creating Epic: {e}")
+            if hasattr(e, 'response') and e.response is not None:
+                try:
+                    error_details = e.response.json()
+                    print(f"Error Details: {json.dumps(error_details, indent=2)}")
+                except:
+                    print(f"Response Text: {e.response.text}")
+            return None
+
+    def create_user_story(self, title: str, description: str = "", acceptance_criteria: str = "", epic_id: int = None) -> Optional[Dict]:
+        """Create a new User Story in Azure DevOps"""
+        url = f"{self.org_url}/{self.project}/_apis/wit/workItems/$User%20Story?api-version=7.0"
+        
+        # Prepare the work item data
+        work_item_body = [
+            {
+                "op": "add",
+                "path": "/fields/System.Title",
+                "value": title
+            }
+        ]
+        
+        if description:
+            work_item_body.append({
+                "op": "add",
+                "path": "/fields/System.Description",
+                "value": description
+            })
+        
+        if acceptance_criteria:
+            work_item_body.append({
+                "op": "add",
+                "path": "/fields/Microsoft.VSTS.Common.AcceptanceCriteria",
+                "value": acceptance_criteria
+            })
+        
+        # Set state to New
+        work_item_body.append({
+            "op": "add",
+            "path": "/fields/System.State",
+            "value": "New"
+        })
+        
+        # Use correct content type for work item creation
+        headers = self.headers.copy()
+        headers['Content-Type'] = 'application/json-patch+json'
+        
+        try:
+            print(f"Creating User Story with title: {title}")
+            
+            response = requests.post(url, headers=headers, json=work_item_body)
+            
+            if response.status_code == 400:
+                error_details = response.json()
+                print(f"Bad Request Error Details: {json.dumps(error_details, indent=2)}")
+                return None
+            
+            response.raise_for_status()
+            
+            created_story = response.json()
+            print(f"✅ Successfully created User Story #{created_story['id']}: {title}")
+            
+            # Link to Epic if provided
+            if epic_id:
+                self._link_story_to_epic(created_story['id'], epic_id)
+            
+            return created_story
+        except requests.exceptions.RequestException as e:
+            print(f"Error creating User Story: {e}")
+            if hasattr(e, 'response') and e.response is not None:
+                try:
+                    error_details = e.response.json()
+                    print(f"Error Details: {json.dumps(error_details, indent=2)}")
+                except:
+                    print(f"Response Text: {e.response.text}")
+            return None
+
+    def create_task(self, title: str, description: str = "", story_id: int = None) -> Optional[Dict]:
+        """Create a new Task in Azure DevOps"""
+        url = f"{self.org_url}/{self.project}/_apis/wit/workItems/$Task?api-version=7.0"
+        
+        # Prepare the work item data
+        work_item_body = [
+            {
+                "op": "add",
+                "path": "/fields/System.Title",
+                "value": title
+            }
+        ]
+        
+        if description:
+            work_item_body.append({
+                "op": "add",
+                "path": "/fields/System.Description",
+                "value": description
+            })
+        
+        # Set state to New
+        work_item_body.append({
+            "op": "add",
+            "path": "/fields/System.State",
+            "value": "New"
+        })
+        
+        # Use correct content type for work item creation
+        headers = self.headers.copy()
+        headers['Content-Type'] = 'application/json-patch+json'
+        
+        try:
+            print(f"Creating Task with title: {title}")
+            
+            response = requests.post(url, headers=headers, json=work_item_body)
+            
+            if response.status_code == 400:
+                error_details = response.json()
+                print(f"Bad Request Error Details: {json.dumps(error_details, indent=2)}")
+                return None
+            
+            response.raise_for_status()
+            
+            created_task = response.json()
+            print(f"✅ Successfully created Task #{created_task['id']}: {title}")
+            
+            # Link to User Story if provided
+            if story_id:
+                self._link_task_to_story(created_task['id'], story_id)
+            
+            return created_task
+        except requests.exceptions.RequestException as e:
+            print(f"Error creating Task: {e}")
+            if hasattr(e, 'response') and e.response is not None:
+                try:
+                    error_details = e.response.json()
+                    print(f"Error Details: {json.dumps(error_details, indent=2)}")
+                except:
+                    print(f"Response Text: {e.response.text}")
+            return None
+
+    def _link_story_to_epic(self, story_id: int, epic_id: int):
+        """Link a User Story to an Epic"""
+        url = f"{self.org_url}/{self.project}/_apis/wit/workItems/{story_id}?api-version=7.0"
+        
+        link_body = [
+            {
+                "op": "add",
+                "path": "/relations/-",
+                "value": {
+                    "rel": "System.LinkTypes.Hierarchy-Reverse",
+                    "url": f"{self.org_url}/{self.project}/_apis/wit/workItems/{epic_id}",
+                    "attributes": {
+                        "comment": "Linked to Epic"
+                    }
+                }
+            }
+        ]
+        
+        # Use correct content type for work item updates
+        headers = self.headers.copy()
+        headers['Content-Type'] = 'application/json-patch+json'
+        
+        try:
+            response = requests.patch(url, headers=headers, json=link_body)
+            response.raise_for_status()
+            print(f"Successfully linked User Story {story_id} to Epic {epic_id}")
+        except requests.exceptions.RequestException as e:
+            print(f"Error linking User Story to Epic: {e}")
+
+    def _link_task_to_story(self, task_id: int, story_id: int):
+        """Link a Task to a User Story"""
+        url = f"{self.org_url}/{self.project}/_apis/wit/workItems/{task_id}?api-version=7.0"
+        
+        link_body = [
+            {
+                "op": "add",
+                "path": "/relations/-",
+                "value": {
+                    "rel": "System.LinkTypes.Hierarchy-Reverse",
+                    "url": f"{self.org_url}/{self.project}/_apis/wit/workItems/{story_id}",
+                    "attributes": {
+                        "comment": "Linked to User Story"
+                    }
+                }
+            }
+        ]
+        
+        # Use correct content type for work item updates
+        headers = self.headers.copy()
+        headers['Content-Type'] = 'application/json-patch+json'
+        
+        try:
+            response = requests.patch(url, headers=headers, json=link_body)
+            response.raise_for_status()
+            print(f"Successfully linked Task {task_id} to User Story {story_id}")
+        except requests.exceptions.RequestException as e:
+            print(f"Error linking Task to User Story: {e}")
+
+    def update_work_item_state(self, work_item_id: int, new_state: str) -> bool:
+        """Update the state of any work item in Azure DevOps"""
+        url = f"{self.org_url}/{self.project}/_apis/wit/workItems/{work_item_id}?api-version=7.0"
+        
+        # Prepare the update data
+        update_body = [
+            {
+                "op": "replace",
+                "path": "/fields/System.State",
+                "value": new_state
+            }
+        ]
+        
+        # Use correct content type for work item updates
+        headers = self.headers.copy()
+        headers['Content-Type'] = 'application/json-patch+json'
+        
+        try:
+            print(f"Updating work item #{work_item_id} state to '{new_state}'")
+            
+            response = requests.patch(url, headers=headers, json=update_body)
+            
+            if response.status_code == 400:
+                error_details = response.json()
+                print(f"Bad Request Error Details: {json.dumps(error_details, indent=2)}")
+                return False
+            
+            response.raise_for_status()
+            
+            print(f"✅ Successfully updated work item #{work_item_id} state to '{new_state}'")
+            return True
+        except requests.exceptions.RequestException as e:
+            print(f"Error updating work item state: {e}")
+            if hasattr(e, 'response') and e.response is not None:
+                try:
+                    error_details = e.response.json()
+                    print(f"Error Details: {json.dumps(error_details, indent=2)}")
+                except:
+                    print(f"Response Text: {e.response.text}")
+            return False 

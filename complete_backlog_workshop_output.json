@@ -1,0 +1,517 @@
+{
+  "workshop_session": {
+    "session_id": "complete_workshop_automationexercise_20250916",
+    "website": "https://automationexercise.com/",
+    "persona": "Online Shopper",
+    "created_date": "2025-09-16T11:45:00Z",
+    "status": "Ready for Azure DevOps Import",
+    "phases_completed": ["Site Analysis", "Backlog Breakdown", "Test Case Generation"]
+  },
+  "epic": {
+    "id": "EPIC-001",
+    "title": "Online Shopper Experience",
+    "description": "Enable online shoppers to efficiently browse, select, and purchase products that meet their needs and preferences.",
+    "high_level_goal": "Create a seamless e-commerce experience for customers browsing and purchasing products on automationexercise.com",
+    "status": "New",
+    "work_item_type": "Epic"
+  },
+  "user_stories": [
+    {
+      "id": "US-001",
+      "title": "Product Browsing",
+      "description": "As an online shopper, I want to browse product categories and subcategories so that I can find items that match my needs.",
+      "acceptance_criteria": "Given I am on the website, when I navigate through categories, then I can access all product categories (Women, Men, Kids) and their subcategories, view featured products, and access the complete product catalog.",
+      "status": "Approved",
+      "epic_id": "EPIC-001",
+      "work_item_type": "User Story",
+      "tasks": [
+        {
+          "id": "TASK-001",
+          "title": "Navigate to Women's category (Dress, Tops, Saree)",
+          "description": "Enable navigation to Women's category and access to Dress, Tops, and Saree subcategories",
+          "status": "New"
+        },
+        {
+          "id": "TASK-002", 
+          "title": "Navigate to Men's category (Tshirts, Jeans)",
+          "description": "Enable navigation to Men's category and access to Tshirts and Jeans subcategories",
+          "status": "New"
+        },
+        {
+          "id": "TASK-003",
+          "title": "Navigate to Kids' category (Dress, Tops & Shirts)",
+          "description": "Enable navigation to Kids' category and access to Dress and Tops & Shirts subcategories",
+          "status": "New"
+        },
+        {
+          "id": "TASK-004",
+          "title": "View featured products on home page",
+          "description": "Display highlighted and recommended products on the home page",
+          "status": "New"
+        },
+        {
+          "id": "TASK-005",
+          "title": "Access complete product catalog",
+          "description": "Provide access to the full product catalog across all categories",
+          "status": "New"
+        }
+      ],
+      "test_cases": [
+        {
+          "id": "TC-001",
+          "title": "Navigate through all product categories successfully",
+          "description": "Test the ability to navigate through Women's, Men's, and Kids' categories and access their subcategories",
+          "test_steps": [
+            "Navigate to the website homepage",
+            "Click on \"Women\" category",
+            "Verify subcategories (Dress, Tops, Saree) are displayed",
+            "Click on \"Men\" category",
+            "Verify subcategories (Tshirts, Jeans) are displayed",
+            "Click on \"Kids\" category",
+            "Verify subcategories (Dress, Tops & Shirts) are displayed"
+          ],
+          "expected_results": [
+            "Homepage loads successfully",
+            "Women's category page loads with subcategories visible",
+            "All three subcategories (Dress, Tops, Saree) are accessible",
+            "Men's category page loads with subcategories visible",
+            "Both subcategories (Tshirts, Jeans) are accessible",
+            "Kids' category page loads with subcategories visible",
+            "Both subcategories (Dress, Tops & Shirts) are accessible"
+          ],
+          "priority": "High",
+          "test_type": "Functional",
+          "status": "Approved"
+        },
+        {
+          "id": "TC-002",
+          "title": "View featured products on homepage",
+          "description": "Test the display and accessibility of featured products on the homepage",
+          "test_steps": [
+            "Navigate to the website homepage",
+            "Locate the \"Features Items\" section",
+            "Verify featured products are displayed",
+            "Click on a featured product",
+            "Verify product details page loads"
+          ],
+          "expected_results": [
+            "Homepage loads successfully",
+            "Features Items section is visible",
+            "Featured products are displayed with images and basic information",
+            "Product link is clickable",
+            "Product details page loads with complete information"
+          ],
+          "priority": "Medium",
+          "test_type": "Functional",
+          "status": "Approved"
+        }
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "Product Search & Filtering",
+      "description": "As an online shopper, I want to search for products and filter by brand so that I can quickly find specific items I'm looking for.",
+      "acceptance_criteria": "Given I want to find specific products, when I use search and filter options, then I can search by keywords, filter by brand, sort results, and clear filters as needed.",
+      "status": "Approved",
+      "epic_id": "EPIC-001",
+      "work_item_type": "User Story",
+      "tasks": [
+        {
+          "id": "TASK-006",
+          "title": "Search for products by name or keywords",
+          "description": "Implement search functionality to find products by name or keywords",
+          "status": "New"
+        },
+        {
+          "id": "TASK-007",
+          "title": "Filter products by brand (Polo, H&M, Madame, Mast & Harbour, Babyhug, Allen Solly Junior, Kookie Kids, Biba)",
+          "description": "Enable filtering of products by available brands",
+          "status": "New"
+        },
+        {
+          "id": "TASK-008",
+          "title": "Sort products by price, popularity, or newest",
+          "description": "Provide sorting options for product listings",
+          "status": "New"
+        },
+        {
+          "id": "TASK-009",
+          "title": "View search results in organized layout",
+          "description": "Display search and filter results in a clear, organized layout",
+          "status": "New"
+        },
+        {
+          "id": "TASK-010",
+          "title": "Clear search and filter options",
+          "description": "Allow users to reset and clear search and filter selections",
+          "status": "New"
+        }
+      ],
+      "test_cases": [
+        {
+          "id": "TC-003",
+          "title": "Search for products using keywords",
+          "description": "Test the search functionality to find products by name or keywords",
+          "test_steps": [
+            "Navigate to the website homepage",
+            "Locate the search box",
+            "Enter a product keyword (e.g., \"dress\", \"shirt\")",
+            "Click search or press Enter",
+            "Verify search results are displayed",
+            "Click on a search result",
+            "Verify product details page loads"
+          ],
+          "expected_results": [
+            "Homepage loads successfully",
+            "Search box is visible and functional",
+            "Keyword is entered successfully",
+            "Search is executed",
+            "Relevant search results are displayed",
+            "Product link is clickable",
+            "Product details page loads with correct information"
+          ],
+          "priority": "High",
+          "test_type": "Functional",
+          "status": "Approved"
+        },
+        {
+          "id": "TC-004",
+          "title": "Filter products by brand",
+          "description": "Test the ability to filter products by available brands",
+          "test_steps": [
+            "Navigate to any product category page",
+            "Locate brand filter options",
+            "Select a specific brand (e.g., \"Polo\", \"H&M\")",
+            "Verify filtered results are displayed",
+            "Verify only products from selected brand are shown",
+            "Clear the brand filter",
+            "Verify all products are displayed again"
+          ],
+          "expected_results": [
+            "Category page loads successfully",
+            "Brand filter options are visible",
+            "Brand selection is applied",
+            "Filtered results are displayed",
+            "Only products from selected brand are shown",
+            "Brand filter is cleared successfully",
+            "All products in category are displayed again"
+          ],
+          "priority": "Medium",
+          "test_type": "Functional",
+          "status": "Approved"
+        }
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "Product Details & Information",
+      "description": "As an online shopper, I want to view detailed product information so that I can make informed purchasing decisions.",
+      "acceptance_criteria": "Given I am viewing a product, when I examine the details, then I can see images, descriptions, pricing, availability, specifications, and related products.",
+      "status": "Approved",
+      "epic_id": "EPIC-001",
+      "work_item_type": "User Story",
+      "tasks": [
+        {
+          "id": "TASK-011",
+          "title": "View product images and descriptions",
+          "description": "Display high-quality product images and detailed descriptions",
+          "status": "New"
+        },
+        {
+          "id": "TASK-012",
+          "title": "Check product availability and pricing",
+          "description": "Show current product availability and accurate pricing information",
+          "status": "New"
+        },
+        {
+          "id": "TASK-013",
+          "title": "Read product specifications and details",
+          "description": "Provide comprehensive product specifications and technical details",
+          "status": "New"
+        },
+        {
+          "id": "TASK-014",
+          "title": "View related or recommended products",
+          "description": "Display related products and recommendations based on current selection",
+          "status": "New"
+        },
+        {
+          "id": "TASK-015",
+          "title": "Access product reviews and ratings (if available)",
+          "description": "Show customer reviews and ratings for products when available",
+          "status": "New"
+        }
+      ],
+      "test_cases": [
+        {
+          "id": "TC-005",
+          "title": "View complete product information",
+          "description": "Test the display of all product information including images, descriptions, pricing, and availability",
+          "test_steps": [
+            "Navigate to any product category",
+            "Click on a product to view details",
+            "Verify product images are displayed",
+            "Verify product description is shown",
+            "Verify product pricing is displayed",
+            "Verify product availability status is shown",
+            "Verify product specifications are available"
+          ],
+          "expected_results": [
+            "Category page loads successfully",
+            "Product details page loads",
+            "High-quality product images are displayed",
+            "Detailed product description is visible",
+            "Accurate pricing information is shown",
+            "Availability status (in stock/out of stock) is displayed",
+            "Product specifications and details are accessible"
+          ],
+          "priority": "High",
+          "test_type": "Functional",
+          "status": "Approved"
+        },
+        {
+          "id": "TC-006",
+          "title": "View related and recommended products",
+          "description": "Test the display of related products and recommendations",
+          "test_steps": [
+            "Navigate to a product details page",
+            "Scroll down to locate related products section",
+            "Verify related products are displayed",
+            "Click on a related product",
+            "Verify the new product details page loads",
+            "Verify the related product is different from the original"
+          ],
+          "expected_results": [
+            "Product details page loads successfully",
+            "Related products section is visible",
+            "Related products are displayed with images and basic info",
+            "Related product link is clickable",
+            "New product details page loads correctly",
+            "Related product is different from the original product"
+          ],
+          "priority": "Medium",
+          "test_type": "Functional",
+          "status": "Approved"
+        }
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "Shopping Cart Management",
+      "description": "As an online shopper, I want to manage items in my shopping cart so that I can review my selections before purchase.",
+      "acceptance_criteria": "Given I have items in my cart, when I manage cart contents, then I can add, remove, update quantities, view totals, and save cart for later.",
+      "status": "Approved",
+      "epic_id": "EPIC-001",
+      "work_item_type": "User Story",
+      "tasks": [
+        {
+          "id": "TASK-016",
+          "title": "Add products to shopping cart",
+          "description": "Enable adding selected products to the shopping cart",
+          "status": "New"
+        },
+        {
+          "id": "TASK-017",
+          "title": "View cart contents and quantities",
+          "description": "Display current cart contents with item quantities",
+          "status": "New"
+        },
+        {
+          "id": "TASK-018",
+          "title": "Update item quantities in cart",
+          "description": "Allow users to modify quantities of items in cart",
+          "status": "New"
+        },
+        {
+          "id": "TASK-019",
+          "title": "Remove items from cart",
+          "description": "Enable removal of items from the shopping cart",
+          "status": "New"
+        },
+        {
+          "id": "TASK-020",
+          "title": "View cart total and pricing",
+          "description": "Calculate and display cart totals including taxes and shipping",
+          "status": "New"
+        },
+        {
+          "id": "TASK-021",
+          "title": "Save cart for later (if logged in)",
+          "description": "Allow logged-in users to save cart contents for future sessions",
+          "status": "New"
+        }
+      ],
+      "test_cases": [
+        {
+          "id": "TC-007",
+          "title": "Add products to shopping cart successfully",
+          "description": "Test the ability to add products to the shopping cart and verify cart contents",
+          "test_steps": [
+            "Navigate to a product details page",
+            "Click \"Add to Cart\" button",
+            "Verify success message is displayed",
+            "Navigate to shopping cart",
+            "Verify product is added to cart",
+            "Verify product details (name, price, quantity) are correct",
+            "Verify cart total is updated"
+          ],
+          "expected_results": [
+            "Product details page loads successfully",
+            "Add to Cart button is functional",
+            "Success message confirms product added",
+            "Cart page loads successfully",
+            "Product appears in cart with correct information",
+            "Product name, price, and quantity are accurate",
+            "Cart total reflects the added product price"
+          ],
+          "priority": "High",
+          "test_type": "Functional",
+          "status": "Approved"
+        },
+        {
+          "id": "TC-008",
+          "title": "Update and remove items from cart",
+          "description": "Test the ability to modify quantities and remove items from the shopping cart",
+          "test_steps": [
+            "Navigate to shopping cart with items",
+            "Increase quantity of an item",
+            "Verify cart total updates",
+            "Decrease quantity of an item",
+            "Verify cart total updates",
+            "Remove an item from cart",
+            "Verify item is removed and cart total updates"
+          ],
+          "expected_results": [
+            "Cart page loads with existing items",
+            "Quantity increase is successful",
+            "Cart total reflects the quantity change",
+            "Quantity decrease is successful",
+            "Cart total reflects the quantity change",
+            "Item is successfully removed from cart",
+            "Cart total updates to reflect removal"
+          ],
+          "priority": "High",
+          "test_type": "Functional",
+          "status": "Approved"
+        }
+      ]
+    },
+    {
+      "id": "US-005",
+      "title": "User Authentication",
+      "description": "As an online shopper, I want to create an account and log in so that I can access personalized features and save my information.",
+      "acceptance_criteria": "Given I want to access personalized features, when I create an account or log in, then I can register, authenticate, access account features, and manage my information.",
+      "status": "Approved",
+      "epic_id": "EPIC-001",
+      "work_item_type": "User Story",
+      "tasks": [
+        {
+          "id": "TASK-022",
+          "title": "Create new user account (signup)",
+          "description": "Enable new user registration with account creation",
+          "status": "New"
+        },
+        {
+          "id": "TASK-023",
+          "title": "Log in with existing credentials",
+          "description": "Provide secure login functionality for existing users",
+          "status": "New"
+        },
+        {
+          "id": "TASK-024",
+          "title": "Log out of account",
+          "description": "Enable secure logout functionality",
+          "status": "New"
+        },
+        {
+          "id": "TASK-025",
+          "title": "Reset forgotten password",
+          "description": "Provide password reset functionality for forgotten passwords",
+          "status": "New"
+        },
+        {
+          "id": "TASK-026",
+          "title": "Access account-specific features",
+          "description": "Enable access to personalized features for logged-in users",
+          "status": "New"
+        },
+        {
+          "id": "TASK-027",
+          "title": "Save personal information and preferences",
+          "description": "Allow users to save and manage personal information and preferences",
+          "status": "New"
+        }
+      ],
+      "test_cases": [
+        {
+          "id": "TC-009",
+          "title": "Create new user account successfully",
+          "description": "Test the user registration process and account creation",
+          "test_steps": [
+            "Navigate to the Signup/Login page",
+            "Click on \"Signup\" option",
+            "Enter valid user details (name, email, password)",
+            "Click \"Signup\" button",
+            "Verify account creation success message",
+            "Verify user is logged in automatically",
+            "Verify access to account-specific features"
+          ],
+          "expected_results": [
+            "Signup/Login page loads successfully",
+            "Signup form is accessible",
+            "User details are entered successfully",
+            "Signup process completes",
+            "Success message confirms account creation",
+            "User is automatically logged in",
+            "Account-specific features are accessible"
+          ],
+          "priority": "High",
+          "test_type": "Functional",
+          "status": "Approved"
+        },
+        {
+          "id": "TC-010",
+          "title": "Login with existing credentials and logout",
+          "description": "Test the login process with existing credentials and logout functionality",
+          "test_steps": [
+            "Navigate to the Signup/Login page",
+            "Enter valid existing credentials (email, password)",
+            "Click \"Login\" button",
+            "Verify successful login",
+            "Verify access to account features",
+            "Click \"Logout\" option",
+            "Verify user is logged out and redirected"
+          ],
+          "expected_results": [
+            "Signup/Login page loads successfully",
+            "Credentials are entered successfully",
+            "Login process completes",
+            "User is successfully logged in",
+            "Account features are accessible",
+            "Logout process completes",
+            "User is logged out and redirected to appropriate page"
+          ],
+          "priority": "High",
+          "test_type": "Functional",
+          "status": "Approved"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total_epics": 1,
+    "total_user_stories": 5,
+    "total_tasks": 26,
+    "total_test_cases": 10,
+    "approved_user_stories": 5,
+    "approved_test_cases": 10,
+    "removed_user_stories": 1,
+    "status_breakdown": {
+      "New": 26,
+      "Approved": 15,
+      "Removed": 1
+    }
+  },
+  "azure_devops_ready": true,
+  "import_instructions": "This comprehensive file is ready for Azure DevOps import. It includes Epics, User Stories, Tasks, and Test Cases with proper linking relationships. Use the existing interactive_workshop_devops.py script to create all work items in the project."
+}
