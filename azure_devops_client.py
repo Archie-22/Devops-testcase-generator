@@ -528,6 +528,13 @@ class AzureDevOpsClient:
 
     def create_epic(self, title: str, description: str = "") -> Optional[Dict]:
         """Create a new Epic in Azure DevOps"""
+        # Check if Epic already exists
+        existing_epic = self.check_epic_exists(title)
+        if existing_epic:
+            print(f"⚠️  Epic '{title}' already exists (ID: {existing_epic['id']}, State: {existing_epic['state']})")
+            print(f"   URL: {existing_epic['url']}")
+            return existing_epic
+        
         url = f"{self.org_url}/{self.project}/_apis/wit/workItems/$Epic?api-version=7.0"
         
         # Prepare the work item data
@@ -585,6 +592,13 @@ class AzureDevOpsClient:
 
     def create_user_story(self, title: str, description: str = "", acceptance_criteria: str = "", epic_id: int = None) -> Optional[Dict]:
         """Create a new User Story in Azure DevOps"""
+        # Check if User Story already exists
+        existing_story = self.check_user_story_exists(title)
+        if existing_story:
+            print(f"⚠️  User Story '{title}' already exists (ID: {existing_story['id']}, State: {existing_story['state']})")
+            print(f"   URL: {existing_story['url']}")
+            return existing_story
+        
         url = f"{self.org_url}/{self.project}/_apis/wit/workItems/$User%20Story?api-version=7.0"
         
         # Prepare the work item data
@@ -653,6 +667,13 @@ class AzureDevOpsClient:
 
     def create_task(self, title: str, description: str = "", story_id: int = None) -> Optional[Dict]:
         """Create a new Task in Azure DevOps"""
+        # Check if Task already exists
+        existing_task = self.check_task_exists(title)
+        if existing_task:
+            print(f"⚠️  Task '{title}' already exists (ID: {existing_task['id']}, State: {existing_task['state']})")
+            print(f"   URL: {existing_task['url']}")
+            return existing_task
+        
         url = f"{self.org_url}/{self.project}/_apis/wit/workItems/$Task?api-version=7.0"
         
         # Prepare the work item data
@@ -809,4 +830,48 @@ class AzureDevOpsClient:
                     print(f"Error Details: {json.dumps(error_details, indent=2)}")
                 except:
                     print(f"Response Text: {e.response.text}")
-            return False 
+            return False
+
+    def check_work_item_exists(self, title: str, work_item_type: str) -> Optional[Dict]:
+        """Check if a work item with the given title and type already exists"""
+        url = f"{self.org_url}/{self.project}/_apis/wit/wiql?api-version=7.0"
+        
+        # WIQL query to find work items with matching title and type
+        query = {
+            "query": f"""
+                SELECT [System.Id], [System.Title], [System.WorkItemType], [System.State]
+                FROM WorkItems
+                WHERE [System.TeamProject] = '{self.project}'
+                AND [System.Title] = '{title.replace("'", "''")}'
+                AND [System.WorkItemType] = '{work_item_type}'
+                ORDER BY [System.Id]
+            """
+        }
+        
+        try:
+            response = requests.post(url, headers=self.headers, json=query)
+            response.raise_for_status()
+            
+            work_items = response.json().get('workItems', [])
+            
+            if work_items:
+                # Get the first matching work item details
+                work_item_id = work_items[0]['id']
+                return self.get_work_item_details(work_item_id)
+            
+            return None
+        except requests.exceptions.RequestException as e:
+            print(f"Error checking for existing work item: {e}")
+            return None
+
+    def check_epic_exists(self, title: str) -> Optional[Dict]:
+        """Check if an Epic with the given title already exists"""
+        return self.check_work_item_exists(title, "Epic")
+    
+    def check_user_story_exists(self, title: str) -> Optional[Dict]:
+        """Check if a User Story with the given title already exists"""
+        return self.check_work_item_exists(title, "User Story")
+    
+    def check_task_exists(self, title: str) -> Optional[Dict]:
+        """Check if a Task with the given title already exists"""
+        return self.check_work_item_exists(title, "Task")

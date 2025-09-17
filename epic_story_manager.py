@@ -29,12 +29,12 @@ class EpicStoryManager:
         """Create an Epic in Azure DevOps and track it locally"""
         print(f"\n🏗️  Creating Epic: {epic_name}")
         
-        # Check if epic already exists
+        # Check if epic already exists in current session
         if epic_name in self.created_epics:
-            print(f"   Epic '{epic_name}' already exists (ID: {self.created_epics[epic_name]['id']})")
+            print(f"   Epic '{epic_name}' already exists in current session (ID: {self.created_epics[epic_name]['id']})")
             return self.created_epics[epic_name]
         
-        # Create epic in Azure DevOps
+        # Create epic in Azure DevOps (this will also check for existing items)
         epic_data = self.azure_client.create_epic(epic_name, epic_description)
         
         if epic_data:
@@ -68,13 +68,13 @@ class EpicStoryManager:
         
         epic_id = self.created_epics[epic_name]['id']
         
-        # Check if story already exists
+        # Check if story already exists in current session
         story_key = f"{epic_name}:{story_title}"
         if story_key in self.created_stories:
-            print(f"   User Story '{story_title}' already exists (ID: {self.created_stories[story_key]['id']})")
+            print(f"   User Story '{story_title}' already exists in current session (ID: {self.created_stories[story_key]['id']})")
             return self.created_stories[story_key]
         
-        # Create user story in Azure DevOps
+        # Create user story in Azure DevOps (this will also check for existing items)
         story_data = self.azure_client.create_user_story(
             story_title, 
             story_description, 
