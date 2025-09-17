@@ -42,6 +42,9 @@ class InteractiveWorkshop:
         self.manager.export_workshop_session()
         self.manager.print_workshop_summary()
         
+        # Create saved queries for easy access
+        self._create_saved_queries()
+        
         return True
     
     def _check_azure_devops_connection(self) -> bool:
@@ -164,7 +167,7 @@ class InteractiveWorkshop:
                 self.manager.update_story_status(
                     self.current_epic,
                     story['title'],
-                    "Ready"
+                    "Active"
                 )
                 print(f"✅ User Story '{story['title']}' created and approved!")
             else:
@@ -204,11 +207,46 @@ class InteractiveWorkshop:
                 self.manager.update_story_status(
                     self.current_epic,
                     story['title'],
-                    "Ready"
+                    "Active"
                 )
                 print(f"✅ User Story '{story['title']}' created and approved!")
             else:
                 print(f"❌ Failed to create User Story: {story['title']}")
+
+    def _create_saved_queries(self):
+        """Create saved queries for the workshop-created items"""
+        print("\n" + "="*60)
+        print("📋 Creating Saved Queries for Easy Access...")
+        
+        session_id = self.manager.workshop_session['session_id']
+        
+        # Create the main workshop items query
+        print("\n🔍 Creating 'Workshop Created Items' query...")
+        items_query = self.manager.create_workshop_query(session_id)
+        
+        if items_query:
+            print(f"   ✅ Query created successfully!")
+            print(f"   📋 Query Name: {items_query['name']}")
+            print(f"   🔗 Query URL: {items_query.get('_links', {}).get('html', {}).get('href', '')}")
+        else:
+            print(f"   ❌ Failed to create items query")
+        
+        # Create the hierarchical query
+        print("\n🔍 Creating 'Workshop Hierarchy' query...")
+        hierarchy_query = self.manager.create_hierarchical_query(session_id)
+        
+        if hierarchy_query:
+            print(f"   ✅ Query created successfully!")
+            print(f"   📋 Query Name: {hierarchy_query['name']}")
+            print(f"   🔗 Query URL: {hierarchy_query.get('_links', {}).get('html', {}).get('href', '')}")
+        else:
+            print(f"   ❌ Failed to create hierarchy query")
+        
+        print("\n💡 You can now use these saved queries in Azure DevOps to:")
+        print("   • View all items created during this workshop")
+        print("   • Track progress on workshop items")
+        print("   • Share the results with your team")
+        print("   • Access the items anytime from the Queries section")
 
 def main():
     """Main entry point"""

@@ -1,0 +1,10 @@
+
+-- Workshop Hierarchy Query
+-- Copy this query into Azure DevOps > Boards > Queries > New Query
+
+SELECT [System.Id], [System.Title], [System.WorkItemType], [System.State], [System.AssignedTo], [System.CreatedDate]
+FROM WorkItems
+WHERE [System.TeamProject] = 'AI-test-case-creation-demo'
+AND [System.Id] >= 375
+AND [System.WorkItemType] IN ('Epic', 'User Story', 'Task')
+ORDER BY [System.WorkItemType], [System.Id]

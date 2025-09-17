@@ -73,6 +73,40 @@ class AzureDevOpsClient:
             print(f"Error getting PBIs: {e}")
             return []
     
+    def get_work_items_batch(self, work_item_ids: List[int]) -> List[Dict]:
+        """Get details for multiple work items in a single API call"""
+        if not work_item_ids:
+            return []
+        
+        # Azure DevOps supports batch retrieval
+        ids_str = ','.join(map(str, work_item_ids))
+        url = f"{self.org_url}/{self.project}/_apis/wit/workItems?ids={ids_str}&api-version=7.0"
+        
+        try:
+            response = requests.get(url, headers=self.headers)
+            response.raise_for_status()
+            
+            work_items = response.json().get('value', [])
+            pbis = []
+            
+            for work_item in work_items:
+                pbi_data = {
+                    'id': work_item['id'],
+                    'title': work_item['fields'].get('System.Title', ''),
+                    'description': work_item['fields'].get('System.Description', ''),
+                    'acceptance_criteria': work_item['fields'].get('Microsoft.VSTS.Common.AcceptanceCriteria', ''),
+                    'state': work_item['fields'].get('System.State', ''),
+                    'assigned_to': work_item['fields'].get('System.AssignedTo', {}).get('displayName', ''),
+                    'created_date': work_item['fields'].get('System.CreatedDate', ''),
+                    'url': work_item['_links']['html']['href']
+                }
+                pbis.append(pbi_data)
+            
+            return pbis
+        except requests.exceptions.RequestException as e:
+            print(f"Error getting work items batch: {e}")
+            return []
+
     def get_work_item_details(self, work_item_id: int) -> Optional[Dict]:
         """Get detailed information about a specific work item"""
         url = f"{self.org_url}/{self.project}/_apis/wit/workItems/{work_item_id}?api-version=7.0"
@@ -283,7 +317,6 @@ class AzureDevOpsClient:
         
         try:
             print(f"Debug: Making request to {url}")
-            print(f"Debug: Query: {query['query']}")
             response = requests.post(url, headers=self.headers, json=query)
             print(f"Debug: Response status: {response.status_code}")
             
@@ -293,17 +326,26 @@ class AzureDevOpsClient:
             response.raise_for_status()
             
             response_data = response.json()
-            print(f"Debug: Found {len(response_data.get('workItems', []))} work items in query")
+            work_items = response_data.get('workItems', [])
+            print(f"Debug: Found {len(work_items)} work items in query")
             
-            work_items = response_data['workItems']
+            # Instead of fetching details for all items, just return basic info
+            # This prevents the hanging issue when there are many work items
             pbis = []
-            
             for work_item in work_items:
-                pbi_details = self.get_work_item_details(work_item['id'])
-                if pbi_details:
-                    pbis.append(pbi_details)
+                pbi_data = {
+                    'id': work_item['id'],
+                    'title': 'Work Item',  # We don't have the title from WIQL
+                    'description': '',
+                    'acceptance_criteria': '',
+                    'state': 'Unknown',
+                    'assigned_to': '',
+                    'created_date': '',
+                    'url': f"{self.org_url}/{self.project}/_workitems/edit/{work_item['id']}"
+                }
+                pbis.append(pbi_data)
             
-            print(f"Debug: Successfully retrieved {len(pbis)} PBI details")
+            print(f"Debug: Successfully retrieved {len(pbis)} work items")
             return pbis
         except requests.exceptions.RequestException as e:
             print(f"Error getting open PBIs: {e}")
@@ -809,4 +851,74 @@ class AzureDevOpsClient:
                     print(f"Error Details: {json.dumps(error_details, indent=2)}")
                 except:
                     print(f"Response Text: {e.response.text}")
-            return False 
+            return False
+
+    def create_saved_query(self, query_name: str, query_description: str, wiql_query: str) -> Optional[Dict]:
+        """Create a saved query in Azure DevOps"""
+        url = f"{self.org_url}/{self.project}/_apis/wit/queries?api-version=7.0"
+        
+        # Prepare the query data
+        query_data = {
+            "name": query_name,
+            "description": query_description,
+            "wiql": wiql_query,
+            "isPublic": True
+        }
+        
+        try:
+            print(f"Creating saved query: {query_name}")
+            
+            response = requests.post(url, headers=self.headers, json=query_data)
+            
+            if response.status_code == 400:
+                error_details = response.json()
+                print(f"Bad Request Error Details: {json.dumps(error_details, indent=2)}")
+                return None
+            
+            response.raise_for_status()
+            
+            created_query = response.json()
+            print(f"✅ Successfully created saved query: {query_name}")
+            print(f"   Query ID: {created_query['id']}")
+            print(f"   Query URL: {created_query.get('_links', {}).get('html', {}).get('href', '')}")
+            
+            return created_query
+        except requests.exceptions.RequestException as e:
+            print(f"Error creating saved query: {e}")
+            if hasattr(e, 'response') and e.response is not None:
+                try:
+                    error_details = e.response.json()
+                    print(f"Error Details: {json.dumps(error_details, indent=2)}")
+                except:
+                    print(f"Response Text: {e.response.text}")
+            return None
+
+    def get_saved_queries(self) -> List[Dict]:
+        """Get all saved queries in the project"""
+        url = f"{self.org_url}/{self.project}/_apis/wit/queries?api-version=7.0"
+        
+        try:
+            response = requests.get(url, headers=self.headers)
+            response.raise_for_status()
+            
+            queries = response.json().get('value', [])
+            return queries
+        except requests.exceptions.RequestException as e:
+            print(f"Error getting saved queries: {e}")
+            return []
+
+    def delete_saved_query(self, query_id: str) -> bool:
+        """Delete a saved query"""
+        url = f"{self.org_url}/{self.project}/_apis/wit/queries/{query_id}?api-version=7.0"
+        
+        try:
+            print(f"Deleting saved query: {query_id}")
+            
+            response = requests.delete(url, headers=self.headers)
+            response.raise_for_status()
+            
+            print(f"✅ Successfully deleted saved query: {query_id}")
+            return True
+        except requests.exceptions.RequestException as e:
+            print(f"Error deleting saved query: {e}")
+            return False

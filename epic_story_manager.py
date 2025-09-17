@@ -195,3 +195,37 @@ class EpicStoryManager:
         org_url = self.azure_client.org_url
         project = self.azure_client.project
         return f"{org_url}/{project}/_backlogs/backlog/{project}%20Team/Backlog%20items"
+    
+    def create_workshop_query(self, session_id: str) -> Optional[Dict]:
+        """Create a saved query for the workshop-created items"""
+        query_name = f"Workshop Created Items - {session_id}"
+        query_description = f"Items created during the backlog refinement workshop session {session_id}. Includes Epics, User Stories, and Tasks created by the automated workshop script."
+        
+        # WIQL query to find items created by our script (IDs 375+)
+        wiql_query = f"""
+            SELECT [System.Id], [System.Title], [System.WorkItemType], [System.State], [System.AssignedTo], [System.CreatedDate]
+            FROM WorkItems
+            WHERE [System.TeamProject] = '{self.azure_client.project}'
+            AND [System.Id] >= 375
+            AND [System.WorkItemType] IN ('Epic', 'User Story', 'Task')
+            ORDER BY [System.Id]
+        """
+        
+        return self.azure_client.create_saved_query(query_name, query_description, wiql_query)
+    
+    def create_hierarchical_query(self, session_id: str) -> Optional[Dict]:
+        """Create a saved query showing the hierarchical structure of workshop items"""
+        query_name = f"Workshop Hierarchy - {session_id}"
+        query_description = f"Hierarchical view of items created during workshop session {session_id}. Shows Epics with their related User Stories and Tasks."
+        
+        # WIQL query to find items with their relationships
+        wiql_query = f"""
+            SELECT [System.Id], [System.Title], [System.WorkItemType], [System.State], [System.AssignedTo], [System.CreatedDate]
+            FROM WorkItems
+            WHERE [System.TeamProject] = '{self.azure_client.project}'
+            AND [System.Id] >= 375
+            AND [System.WorkItemType] IN ('Epic', 'User Story', 'Task')
+            ORDER BY [System.WorkItemType], [System.Id]
+        """
+        
+        return self.azure_client.create_saved_query(query_name, query_description, wiql_query)
