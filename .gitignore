@@ -1,7 +1,5 @@
 # Environment variables
 .env
-.env.local
-.env.*.local
 
 # Python
 __pycache__/
@@ -24,40 +22,30 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
-MANIFEST
 
-# Virtual environments
+# Virtual Environment
 venv/
 env/
 ENV/
-env.bak/
-venv.bak/
 
 # IDE
 .vscode/
 .idea/
 *.swp
 *.swo
-*~
 
 # OS
 .DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
 Thumbs.db
 
-# Generated test case files
-test_cases_*.json
-test_cases_*.csv
-test_export.*
+# Workshop session data (temporary)
+workshop_session_*.json
 
-# Logs
-*.log
-logs/
+# Debug and test files
+debug_test.py
+test_connection_simple.py
+simple_query.py
 
 # Temporary files
 *.tmp
-*.temp 
+*.temp
