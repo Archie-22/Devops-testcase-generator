@@ -13,41 +13,53 @@ from typing import Optional
 from config import Config
 from interactive_workshop_devops import InteractiveWorkshop
 from azure_devops_client import AzureDevOpsClient
+from error_handler import handle_configuration_errors, safe_execute, log_error, check_system_health
 
 def check_configuration() -> bool:
     """Check if all required configuration is present"""
-    missing_config = []
+    def _check_config():
+        missing_config = []
+        
+        if not Config.AZURE_DEVOPS_ORG_URL:
+            missing_config.append("AZURE_DEVOPS_ORG_URL")
+        if not Config.AZURE_DEVOPS_PROJECT:
+            missing_config.append("AZURE_DEVOPS_PROJECT")
+        if not Config.AZURE_DEVOPS_PAT:
+            missing_config.append("AZURE_DEVOPS_PAT")
+        if not Config.OPENAI_API_KEY:
+            missing_config.append("OPENAI_API_KEY")
+        
+        if missing_config:
+            print("❌ Missing required configuration:")
+            for config in missing_config:
+                print(f"   - {config}")
+            print("\nPlease create a .env file with the required values.")
+            print("Copy env_example.txt to .env and fill in your actual values.")
+            return False
+        
+        return True
     
-    if not Config.AZURE_DEVOPS_ORG_URL:
-        missing_config.append("AZURE_DEVOPS_ORG_URL")
-    if not Config.AZURE_DEVOPS_PROJECT:
-        missing_config.append("AZURE_DEVOPS_PROJECT")
-    if not Config.AZURE_DEVOPS_PAT:
-        missing_config.append("AZURE_DEVOPS_PAT")
-    if not Config.OPENAI_API_KEY:
-        missing_config.append("OPENAI_API_KEY")
-    
-    if missing_config:
-        print("❌ Missing required configuration:")
-        for config in missing_config:
-            print(f"   - {config}")
-        print("\nPlease create a .env file with the required values.")
-        print("Copy env_example.txt to .env and fill in your actual values.")
+    try:
+        return handle_configuration_errors(_check_config)
+    except Exception as e:
+        log_error(e, "Configuration check")
         return False
-    
-    return True
 
 def test_azure_devops_connection() -> bool:
     """Test the Azure DevOps connection"""
     print("🔍 Testing Azure DevOps connection...")
     
-    try:
+    def _test_connection():
         client = AzureDevOpsClient()
         pbis = client.get_open_pbis()
         print(f"✅ Successfully connected to Azure DevOps!")
         print(f"   Found {len(pbis)} work items in the project")
         return True
+    
+    try:
+        return safe_execute(_test_connection) or False
     except Exception as e:
+        log_error(e, "Azure DevOps connection test")
         print(f"❌ Failed to connect to Azure DevOps: {e}")
         return False
 
@@ -73,6 +85,17 @@ def run_test_case_generation():
 
 def main():
     """Main entry point"""
+    # Check system health first
+    print("🔍 Checking system health...")
+    health = check_system_health()
+    health_issues = [k for k, v in health.items() if not v]
+    if health_issues:
+        print(f"⚠️  System health issues detected: {', '.join(health_issues)}")
+        print("Continuing anyway, but some features may not work properly.")
+    else:
+        print("✅ System health check passed")
+    print()
+    
     parser = argparse.ArgumentParser(
         description="Azure DevOps Test Case Generator",
         formatter_class=argparse.RawDescriptionHelpFormatter,

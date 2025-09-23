@@ -13,46 +13,21 @@ import requests
 import time
 from collections import defaultdict
 from azure_devops_client import AzureDevOpsClient
+from error_handler import handle_network_request, log_error, safe_execute
 
 def make_request_with_retry(session, url, headers, json_data=None, method='GET', max_retries=3, timeout=30):
-    """Make HTTP request with retry logic and exponential backoff"""
-    response = None
-    for attempt in range(max_retries + 1):
-        try:
-            print(f"   Attempt {attempt + 1}/{max_retries + 1} (timeout: {timeout}s)...")
-            
-            if method.upper() == 'POST':
-                response = session.post(url, headers=headers, json=json_data, timeout=timeout)
-            else:
-                response = session.get(url, headers=headers, timeout=timeout)
-            
-            response.raise_for_status()
-            return response
-            
-        except requests.exceptions.Timeout:
-            if response:
-                response.close()  # Close the connection
-            if attempt < max_retries:
-                wait_time = 2 ** attempt  # Exponential backoff: 1s, 2s, 4s
-                print(f"   ⏰ Timeout after {timeout}s, retrying in {wait_time}s...")
-                time.sleep(wait_time)
-            else:
-                print(f"   ❌ Request timed out after {max_retries + 1} attempts")
-                raise
-        except requests.exceptions.RequestException as e:
-            if response:
-                response.close()  # Close the connection
-            if attempt < max_retries:
-                wait_time = 2 ** attempt  # Exponential backoff
-                print(f"   ⚠️  Request failed: {e}, retrying in {wait_time}s...")
-                time.sleep(wait_time)
-            else:
-                print(f"   ❌ Request failed after {max_retries + 1} attempts: {e}")
-                raise
-        finally:
-            # Ensure response is closed
-            if response:
-                response.close()
+    """Make HTTP request with retry logic and exponential backoff - now using error_handler"""
+    def _make_request():
+        if method.upper() == 'POST':
+            return session.post(url, headers=headers, json=json_data, timeout=timeout)
+        else:
+            return session.get(url, headers=headers, timeout=timeout)
+    
+    try:
+        return handle_network_request(_make_request)
+    except Exception as e:
+        log_error(e, f"Network request {method} to {url}")
+        raise
 
 def handle_api_stall():
     """Handle API connection stalls with helpful guidance"""

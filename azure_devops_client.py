@@ -2,6 +2,7 @@ import requests
 import json
 from typing import List, Dict, Optional
 from config import Config
+from error_handler import handle_network_request, handle_file_operations, log_error, safe_execute
 
 class AzureDevOpsClient:
     def __init__(self):
@@ -24,7 +25,7 @@ class AzureDevOpsClient:
         url = f"{self.org_url}/{self.project}/_apis/work/teamsettings/iterations?api-version=7.0"
         
         try:
-            response = requests.get(url, headers=self.headers)
+            response = handle_network_request(lambda: requests.get(url, headers=self.headers))
             response.raise_for_status()
             
             iterations = response.json()['value']
@@ -37,6 +38,7 @@ class AzureDevOpsClient:
             
             return current_iteration
         except requests.exceptions.RequestException as e:
+            log_error(e, "Getting current iteration")
             print(f"Error getting current iteration: {e}")
             return None
     
@@ -57,7 +59,7 @@ class AzureDevOpsClient:
         }
         
         try:
-            response = requests.post(url, headers=self.headers, json=query)
+            response = handle_network_request(lambda: requests.post(url, headers=self.headers, json=query))
             response.raise_for_status()
             
             work_items = response.json()['workItems']
@@ -78,7 +80,7 @@ class AzureDevOpsClient:
         url = f"{self.org_url}/{self.project}/_apis/wit/workItems/{work_item_id}?api-version=7.0"
         
         try:
-            response = requests.get(url, headers=self.headers)
+            response = handle_network_request(lambda: requests.get(url, headers=self.headers))
             response.raise_for_status()
             
             work_item = response.json()
@@ -167,7 +169,7 @@ class AzureDevOpsClient:
         headers['Content-Type'] = 'application/json-patch+json'
         
         try:
-            response = requests.post(url, headers=headers, json=test_case_body)
+            response = handle_network_request(lambda: requests.post(url, headers=headers, json=test_case_body))
             
             if response.status_code == 400:
                 # Try to get more detailed error information
@@ -284,7 +286,7 @@ class AzureDevOpsClient:
         try:
             print(f"Debug: Making request to {url}")
             print(f"Debug: Query: {query['query']}")
-            response = requests.post(url, headers=self.headers, json=query)
+            response = handle_network_request(lambda: requests.post(url, headers=self.headers, json=query))
             print(f"Debug: Response status: {response.status_code}")
             
             if response.status_code != 200:
@@ -387,7 +389,7 @@ class AzureDevOpsClient:
                 # We need to get the work item type from the raw work item data
                 url = f"{self.org_url}/{self.project}/_apis/wit/workItems/{first_pbi_id}?api-version=7.0"
                 try:
-                    response = requests.get(url, headers=self.headers)
+                    response = handle_network_request(lambda: requests.get(url, headers=self.headers))
                     response.raise_for_status()
                     work_item_data = response.json()
                     work_item_type = work_item_data['fields'].get('System.WorkItemType', 'User Story')
@@ -435,7 +437,7 @@ class AzureDevOpsClient:
             print(f"Creating PBI with title: {title}")
             print(f"Using work item type: {work_item_type}")
             
-            response = requests.post(url, headers=headers, json=work_item_body)
+            response = handle_network_request(lambda: requests.post(url, headers=headers, json=work_item_body))
             
             if response.status_code == 400:
                 error_details = response.json()
@@ -463,7 +465,7 @@ class AzureDevOpsClient:
         url = f"{self.org_url}/{self.project}/_apis/wit/workItems/{pbi_id}?$expand=relations&api-version=7.0"
         
         try:
-            response = requests.get(url, headers=self.headers)
+            response = handle_network_request(lambda: requests.get(url, headers=self.headers))
             response.raise_for_status()
             
             work_item = response.json()
@@ -567,7 +569,7 @@ class AzureDevOpsClient:
         try:
             print(f"Creating Epic with title: {title}")
             
-            response = requests.post(url, headers=headers, json=work_item_body)
+            response = handle_network_request(lambda: requests.post(url, headers=headers, json=work_item_body))
             
             if response.status_code == 400:
                 error_details = response.json()
@@ -638,7 +640,7 @@ class AzureDevOpsClient:
         try:
             print(f"Creating User Story with title: {title}")
             
-            response = requests.post(url, headers=headers, json=work_item_body)
+            response = handle_network_request(lambda: requests.post(url, headers=headers, json=work_item_body))
             
             if response.status_code == 400:
                 error_details = response.json()
@@ -706,7 +708,7 @@ class AzureDevOpsClient:
         try:
             print(f"Creating Task with title: {title}")
             
-            response = requests.post(url, headers=headers, json=work_item_body)
+            response = handle_network_request(lambda: requests.post(url, headers=headers, json=work_item_body))
             
             if response.status_code == 400:
                 error_details = response.json()
@@ -849,7 +851,7 @@ class AzureDevOpsClient:
         }
         
         try:
-            response = requests.post(url, headers=self.headers, json=query)
+            response = handle_network_request(lambda: requests.post(url, headers=self.headers, json=query))
             response.raise_for_status()
             
             work_items = response.json().get('workItems', [])
