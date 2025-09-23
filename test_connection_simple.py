@@ -9,6 +9,7 @@ Test Azure DevOps connection without complex operations.
 import sys
 import requests
 from config import Config
+from error_handler import handle_network_request, log_error, safe_execute
 
 def test_simple_connection():
     """Test basic Azure DevOps connection"""
@@ -33,7 +34,7 @@ def test_simple_connection():
     
     try:
         print(f"Making request to: {url}")
-        response = requests.get(url, headers=headers, timeout=10)
+        response = handle_network_request(lambda: requests.get(url, headers=headers, timeout=10))
         print(f"Response status: {response.status_code}")
         
         if response.status_code == 200:

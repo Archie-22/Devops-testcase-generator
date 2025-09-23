@@ -1,8 +1,16 @@
 import os
 from dotenv import load_dotenv
+from error_handler import handle_file_operations, log_error
 
-# Load environment variables
-load_dotenv()
+# Load environment variables with error handling
+def _load_env():
+    load_dotenv()
+
+try:
+    handle_file_operations(_load_env)
+except Exception as e:
+    log_error(e, "Loading environment variables")
+    # Continue anyway - some values might still be available
 
 class Config:
     # Azure DevOps Configuration
