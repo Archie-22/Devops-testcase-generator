@@ -1,18 +1,20 @@
-# Azure DevOps Test Case Generator & Enhanced Workshop
+# Test Case Generator & Enhanced Workshop
 
-A comprehensive Python toolkit that automates the process of generating test cases from Azure DevOps Product Backlog Items (PBIs) using LLM analysis, plus an enhanced interactive workshop for backlog refinement.
+A comprehensive Python toolkit that automates the process of generating test cases from user stories using LLM analysis, plus an enhanced interactive workshop for backlog refinement. Originally designed for Azure DevOps, now adaptable for Jira and other issue tracking systems.
+
+> **For Jira Integration**: See [README_JIRA.md](README_JIRA.md) for Jira-specific setup instructions and configuration questions.
 
 ## Features
 
 ### Core Test Case Generation
-- **Retrieve PBIs**: Automatically fetches all PBIs from the current iteration in Azure DevOps
-- **LLM Analysis**: Uses OpenAI to analyze PBI descriptions and acceptance criteria
+- **Retrieve User Stories**: Automatically fetches user stories from your issue tracking system
+- **LLM Analysis**: Uses OpenAI to analyze story descriptions and acceptance criteria
 - **Test Case Generation**: Creates comprehensive test cases covering happy path, edge cases, and error conditions
-- **Auto-linking**: Automatically links generated test cases to their corresponding PBIs
+- **Auto-linking**: Automatically links generated test cases to their corresponding user stories
 - **Validation**: Validates test cases before import to ensure quality
 - **Export Options**: Export test cases to JSON or CSV format
 - **Filtering**: Filter test cases by priority and type
-- **Dry Run Mode**: Test the script without creating actual test cases in Azure DevOps
+- **Dry Run Mode**: Test the script without creating actual test cases
 
 ### Enhanced Interactive Workshop
 - **Site Analysis**: Analyzes websites to identify functionality and personas
@@ -22,7 +24,7 @@ A comprehensive Python toolkit that automates the process of generating test cas
 - **Test Case Generation**: Creates comprehensive test cases for approved stories
 - **Duplicate Prevention**: Advanced duplicate checking before work item creation
 - **Real-time Approval**: Accept/Reject/Modify options at every step
-- **Azure DevOps Integration**: Direct creation of work items in Azure DevOps
+- **Issue Tracking Integration**: Direct creation of work items in your configured system
 
 ### Duplicate Management
 - **Comprehensive Duplicate Detection**: Checks all work item types (Epics, Stories, Tasks, Test Cases)
@@ -34,9 +36,9 @@ A comprehensive Python toolkit that automates the process of generating test cas
 ## Prerequisites
 
 - Python 3.7+
-- Azure DevOps organization with PBIs
+- Issue tracking system (Azure DevOps, Jira, etc.) with user stories
 - OpenAI API key
-- Azure DevOps Personal Access Token (PAT)
+- API access credentials for your issue tracking system
 
 ## Quick Start
 

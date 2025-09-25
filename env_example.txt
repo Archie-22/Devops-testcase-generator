@@ -1,4 +1,4 @@
-# Azure DevOps Configuration
+# Azure DevOps Configuration (Legacy)
 # Your Azure DevOps organization URL (e.g., https://dev.azure.com/your-organization)
 AZURE_DEVOPS_ORG_URL=
 
@@ -9,6 +9,20 @@ AZURE_DEVOPS_PROJECT=
 # Create at: Azure DevOps → User Settings → Personal Access Tokens
 # Required scopes: Work Items (Read & Write), Test Management (Read & Write), Project and Team (Read)
 AZURE_DEVOPS_PAT=
+
+# Jira Configuration
+# Your Jira instance URL (e.g., https://yourcompany.atlassian.net)
+JIRA_BASE_URL=
+
+# Your Jira username (email address)
+JIRA_USERNAME=
+
+# Your Jira API Token
+# Create at: https://id.atlassian.com/manage-profile/security/api-tokens
+JIRA_API_TOKEN=
+
+# Your Jira project key (e.g., PROJ, TEST, etc.)
+JIRA_PROJECT_KEY=
 
 # OpenAI Configuration
 # Your OpenAI API key (get from https://platform.openai.com/api-keys)

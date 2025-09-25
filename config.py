@@ -13,10 +13,16 @@ except Exception as e:
     # Continue anyway - some values might still be available
 
 class Config:
-    # Azure DevOps Configuration
+    # Azure DevOps Configuration (Legacy)
     AZURE_DEVOPS_ORG_URL = os.getenv('AZURE_DEVOPS_ORG_URL')
     AZURE_DEVOPS_PROJECT = os.getenv('AZURE_DEVOPS_PROJECT')
     AZURE_DEVOPS_PAT = os.getenv('AZURE_DEVOPS_PAT')
+    
+    # Jira Configuration
+    JIRA_BASE_URL = os.getenv('JIRA_BASE_URL')
+    JIRA_USERNAME = os.getenv('JIRA_USERNAME')
+    JIRA_API_TOKEN = os.getenv('JIRA_API_TOKEN')
+    JIRA_PROJECT_KEY = os.getenv('JIRA_PROJECT_KEY')
     
     # OpenAI Configuration
     OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
